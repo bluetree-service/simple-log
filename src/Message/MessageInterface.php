@@ -7,7 +7,7 @@ namespace SimpleLog\Message;
 interface MessageInterface
 {
     public const DATE_FORMAT = 'Y-m-d';
-    public const TIME_FORMAT = 'H:m:s';
+    public const TIME_FORMAT = 'H:i:s';
     public const DATE_TIME_FORMAT = self::DATE_FORMAT . ' - ' . self::TIME_FORMAT;
 
     /**
