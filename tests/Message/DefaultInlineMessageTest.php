@@ -82,4 +82,38 @@ class DefaultInlineMessageTest extends TestCase
     {
         return '#\[' . self::DATE_TIME_FORMAT . '] Some log message with some value#';
     }
+
+    /**
+     * every entry has to be exactly one line, whatever it was built from
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('singleLineProvider')]
+    public function testEntryIsSingleLine(string|array $content, array $context, string $expected): void
+    {
+        $message = (new DefaultInlineMessage())->createMessage($content, $context)->getMessage();
+
+        $this->assertMatchesRegularExpression(
+            '#^\[' . self::DATE_TIME_FORMAT . '] ' . \preg_quote($expected, '#') . '\n\z#',
+            $message
+        );
+    }
+
+    public static function singleLineProvider(): array
+    {
+        return [
+            'text' => ['Some log message', [], 'Some log message'],
+            'array' => [['key' => 'val', 'no key'], [], ' | key:val | no key'],
+            'sub array' => [['sub' => ['key' => 'val']], [], ' | sub: | key:val'],
+            'multi line text' => ["Error; Trace:\n#0 ąę.php\r\n#1 {main}\n", [], 'Error; Trace: | #0 ąę.php | #1 {main}'],
+            'multi line context' => ['Error {trace}', ['trace' => "#0 a\n#1 b"], 'Error #0 a | #1 b'],
+        ];
+    }
+
+    public function testTimeContainsMinutes(): void
+    {
+        $before = \date('Y-m-d - H:i');
+        $message = (new DefaultInlineMessage())->createMessage('Some log message', [])->getMessage();
+        $after = \date('Y-m-d - H:i');
+
+        $this->assertContains(\substr($message, 1, 18), [$before, $after]);
+    }
 }

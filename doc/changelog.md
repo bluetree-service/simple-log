@@ -1,6 +1,11 @@
 # Change Log
 All notable changes to this project will be documented in this file.
 
+## 0.10.1.0 - 2026-12-25
+### Fixed
+* Minutes in log date, month was used instead
+* `DefaultInlineMessage` always creates exactly one line, also for arrays and multi line messages
+
 ## 0.10.0.0 - 2026-02-0
 ### Added
 * Composer scripts for testing
